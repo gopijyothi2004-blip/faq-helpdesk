@@ -35,3 +35,14 @@ Try tracking: HD-1001, HD-1002, HD-1005.
 
 ## Tech
 HTML, CSS, JavaScript (no framework, no backend).
+
+## team members
+*deepika.p (TU6251210211063)
+*manoj kumar.s (TU6251210211072)
+*pavan kumar pothaginti (TU6251210211064)
+*Revathi.K (TU6251210211067)
+*Saranya.s (TU6251210211073)
+*Rohith.K (TU6251210211069)
+
+
+
