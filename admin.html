@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin - Help Desk</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header><b>Campus Help Desk</b><a href="index.html">Help Center</a><a class="on" href="admin.html">Admin Panel</a></header>
+<main><div class="hero" style="padding-left:0"><h1>Support requests</h1><p>View, assign and resolve student requests. Sample login: admin / admin123 (demo only).</p></div>
+<div class="kpis" id="kpis"></div>
+<div class="bar"><input id="fs" type="search" placeholder="Search ticket, name or subject"><select id="fst"><option>All</option><option>Open</option><option>In Progress</option><option>Resolved</option></select><select id="fc"><option>All</option></select><button class="ghost" onclick="resetDemo()">Reset demo data</button></div>
+<div class="wrap"><table><thead><tr><th>Ticket</th><th>Student</th><th>Category</th><th>Subject</th><th>Priority</th><th>Status</th><th>Date</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="det"></div></main>
+<footer>Sample project with simulated data</footer>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+<script>
+$('#fc').innerHTML+=CATEGORIES.map(c=>`<option>${c}</option>`).join('');
+function list(){const k=$('#fs').value.toLowerCase(),s=$('#fst').value,c=$('#fc').value;
+ return getTickets().filter(t=>(s=="All"||t.status==s)&&(c=="All"||t.cat==c)&&(!k||(t.id+t.name+t.subject).toLowerCase().includes(k)))}
+function draw(){const all=getTickets(),n=s=>all.filter(t=>t.status==s).length;
+ $('#kpis').innerHTML=[["Total",all.length],["Open",n("Open")],["In progress",n("In Progress")],["Resolved",n("Resolved")]].map(x=>`<div class="kpi"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('');
+ const r=list();$('#tb').innerHTML=r.length?r.map(t=>`<tr class="row" onclick="open_('${t.id}')"><td><b>${t.id}</b></td><td>${esc(t.name)}</td><td>${t.cat}</td><td>${esc(t.subject)}</td><td class="pri-${t.priority}">${t.priority}</td><td>${pill(t.status)}</td><td>${t.date}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">No requests match these filters.</td></tr>`}
+function open_(id){const t=getTickets().find(x=>x.id==id);
+ $('#det').innerHTML=`<div class="detail"><h2>${t.id}: ${esc(t.subject)}</h2><p class="meta">${esc(t.name)} &middot; ${esc(t.email)} &middot; ${t.cat} &middot; ${t.date}</p><p>${esc(t.msg)}</p>
+ <div class="bar"><select id="ds">${["Open","In Progress","Resolved"].map(s=>`<option ${s==t.status?'selected':''}>${s}</option>`).join('')}</select>
+ <select id="da"><option>Unassigned</option>${AGENTS.map(a=>`<option ${a==t.agent?'selected':''}>${a}</option>`).join('')}</select></div>
+ <label for="dr">Reply to student</label><textarea id="dr" rows="3">${esc(t.reply)}</textarea><p><button onclick="upd('${t.id}')">Save changes</button></p><div id="dm"></div></div>`;$('#det').scrollIntoView({behavior:'smooth'})}
+function upd(id){saveOv(id,{status:$('#ds').value,agent:$('#da').value,reply:$('#dr').value});draw();$('#dm').innerHTML='<div class="msg">Changes saved for '+id+'.</div>'}
+['fs','fst','fc'].forEach(i=>$('#'+i).addEventListener('input',draw));draw();
+</script></body></html>

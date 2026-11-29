@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FAQ & Help Desk System</title><link rel="stylesheet" href="css/style.css"></head><body>
+<header><b>Campus Help Desk</b><a class="on" href="index.html">Help Center</a><a href="admin.html">Admin Panel</a></header>
+<section class="hero"><h1>How can we help you today?</h1><p>Search answers to common questions. If you can't find one, send us a query and track it with your ticket number.</p>
+<div class="search"><input id="q" type="search" placeholder="Search e.g. hall ticket, fees, hostel" aria-label="Search FAQs"><button onclick="render()">Search</button></div></section>
+<main><div class="stats"><div><b id="s1">0</b>FAQ articles</div><div><b id="s2">0</b>Requests handled</div><div><b>94%</b>Resolved within 48 hours</div></div>
+<div class="chips" id="chips"></div>
+<div class="grid"><div><div class="meta" id="count"></div><div id="list"></div></div>
+<aside>
+<div class="panel"><h2>Submit a query</h2><form id="f" onsubmit="submitQ(event)">
+<label for="n">Full name</label><input id="n" required><label for="e">Email</label><input id="e" type="email" required>
+<label for="c">Category</label><select id="c"></select><label for="p">Priority</label><select id="p"><option>Low</option><option selected>Medium</option><option>High</option></select>
+<label for="sb">Subject</label><input id="sb" required><label for="m">Describe your issue</label><textarea id="m" rows="4" required></textarea>
+<p><button>Send query</button></p><div id="res"></div></form></div>
+<div class="panel"><h2>Track a request</h2><div class="search"><input id="tid" placeholder="e.g. HD-1001"><button class="ghost" onclick="track()">Track</button></div><div id="tres"></div></div>
+</aside></div></main>
+<footer>Sample project with simulated data &middot; FAQ & Help Desk System</footer>
+<script src="js/data.js"></script><script src="js/app.js"></script>
+<script>
+let cat="All";
+$('#c').innerHTML=CATEGORIES.map(c=>`<option>${c}</option>`).join('');
+$('#s1').textContent=FAQS.length;$('#s2').textContent=(1284+getTickets().length).toLocaleString();
+function chips(){$('#chips').innerHTML=["All",...CATEGORIES].map(c=>`<button class="chip ${c==cat?'on':''}" onclick="cat='${c}';render()">${c}</button>`).join('')}
+function render(){chips();const k=$('#q').value.trim().toLowerCase();
+ const r=FAQS.filter(f=>(cat=="All"||f.cat==cat)&&(!k||(f.q+f.a).toLowerCase().includes(k)));
+ $('#count').textContent=r.length+" article"+(r.length==1?"":"s");
+ $('#list').innerHTML=r.length?r.map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p><div class="meta">${f.cat} &middot; ${f.views.toLocaleString()} views</div></details>`).join(''):`<div class="empty">No matching answers. Try different words or send us a query.</div>`}
+$('#q').addEventListener('input',render);
+function submitQ(e){e.preventDefault();const id="HD-"+(1013+JSON.parse(localStorage.getItem('hd_new')||'[]').length);
+ saveNew({id,name:$('#n').value,email:$('#e').value,cat:$('#c').value,subject:$('#sb').value,msg:$('#m').value,priority:$('#p').value,status:"Open",agent:"Unassigned",date:new Date().toISOString().slice(0,10),reply:""});
+ $('#res').innerHTML=`<div class="msg">Query sent. Your ticket number is <b>${id}</b>. Use it to track progress.</div>`;$('#f').reset()}
+function track(){const id=$('#tid').value.trim().toUpperCase(),t=getTickets().find(x=>x.id==id);
+ $('#tres').innerHTML=t?`<div class="msg"><b>${t.id}</b> ${pill(t.status)}<br>${esc(t.subject)}<br><small>Assigned to: ${t.agent}</small>${t.reply?`<br><small>Reply: ${esc(t.reply)}</small>`:''}</div>`:`<div class="msg err">No request found with that number. Check the ticket ID and try again.</div>`}
+render();
+</script></body></html>
